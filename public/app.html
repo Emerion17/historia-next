@@ -2542,7 +2542,8 @@ body {
     <!-- Hook bienvenue -->
     <div class="home-welcome">
       <div class="home-welcome-left">
-        <p class="home-greeting">Bonjour, AlexL ✦</p>
+        <p class="home-greeting" id="homeGreeting">Bonjour, AlexL ✦</p>
+        <p class="home-sub" id="homeLevelBadge" style="font-family:'Cinzel',serif;font-size:10px;color:var(--gold);letter-spacing:.08em;margin-top:2px;">Niveau 1 · Apprenti Historien</p>
         <p class="home-tagline">2 missions complétées aujourd'hui</p>
       </div>
       <button class="home-pack-cta" onclick="goTo('packs')">
@@ -9377,14 +9378,20 @@ function buildCardSVG(card, w, h, epochId){
 function renderCards(){
   const e=getEpoch();
   document.getElementById('cardsGrid').innerHTML=e.cards.map((card,i)=>{
-    const isLocked = card.rarity==='codex' && !hasCard(card.id);
-    const isNew = !isLocked && (SAVE.newCards||[]).includes(card.id);
-    const clickFn = isLocked ? 'codexLockedClick()' : `openDetail('home',${i})`;
+    const isCodexLocked = card.rarity==='codex' && !hasCard(card.id);
+    const isOwned = hasCard(card.id);
+    const isNew = isOwned && (SAVE.newCards||[]).includes(card.id);
+    const clickFn = isCodexLocked ? 'codexLockedClick()' : `openDetail('home',${i})`;
+    // Cartes non possédées : affichées en silhouette grisée
+    const dimStyle = !isOwned && !isCodexLocked ? 'filter:grayscale(1) brightness(0.35);' : '';
     return `<div class="hcard ${card.rarity}"
       onclick="${clickFn}"
-      style="animation-delay:${Math.min(i*0.04,0.5)}s${isLocked?';cursor:default':''}">
-      ${buildCardSVG(card, 160, 224, e.id)}
-      ${!isLocked?'<div class="holo-overlay"></div>':''}
+      style="animation-delay:${Math.min(i*0.04,0.5)}s${isCodexLocked?';cursor:default':''}">
+      <div style="${dimStyle}position:relative;">
+        ${buildCardSVG(card, 160, 224, e.id)}
+        ${!isCodexLocked && isOwned?'<div class="holo-overlay"></div>':''}
+        ${!isOwned && !isCodexLocked?`<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:28px;opacity:.5;">🔒</div>`:''}
+      </div>
       ${isNew?'<div class="new-dot"></div>':''}
     </div>`;
   }).join('');
@@ -9425,6 +9432,9 @@ function renderHome(){
   renderHomeMissions();
   renderStreakWidget();
   renderDailyCardWidget();
+  // Mettre à jour badge niveau accueil
+  const lb = document.getElementById('homeLevelBadge');
+  if(lb) lb.textContent = 'Niveau ' + SAVE.level + ' · ' + getLevelTitle(SAVE.level).replace(/[★✦◆◇✧]/g,'').trim();
   setTimeout(initImageLoading, 50);
 }
 
@@ -10328,8 +10338,22 @@ function openDetail(src, i, epochId){
   }
   if(!card||card.locked) return;
 
-  // ── Recto : art SVG plein cadre ──
-  const artSvg = card.drawDetail ? card.drawDetail() : (card.drawCard ? `<svg viewBox="0 0 350 490" xmlns="http://www.w3.org/2000/svg">${buildCardSVG(card,350,490,epoch.id)}</svg>` : '');
+  // ── Recto : photo ou SVG plein cadre ──
+  const photoUrl = CARD_IMAGES && CARD_IMAGES[card.id];
+  let artSvg;
+  if(photoUrl){
+    // Carte avec vraie photo → afficher l'image
+    const svgFallback = card.drawDetail ? card.drawDetail() : '';
+    artSvg = `<div style="position:relative;width:100%;height:100%;border-radius:12px;overflow:hidden;background:#080604;">
+      ${svgFallback ? `<div class="svgfb" style="position:absolute;inset:0;">${svgFallback}</div>` : ''}
+      <img src="${photoUrl}" data-wsrv="${photoUrl}" referrerpolicy="no-referrer"
+           style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;"
+           onload="this.style.opacity='1';var fb=this.parentElement&&this.parentElement.querySelector('.svgfb');if(fb)fb.style.display='none';"
+           onerror="imgFallback(this)"/>
+    </div>`;
+  } else {
+    artSvg = card.drawDetail ? card.drawDetail() : (card.drawCard ? `<svg viewBox="0 0 350 490" xmlns="http://www.w3.org/2000/svg">${buildCardSVG(card,350,490,epoch.id)}</svg>` : '');
+  }
   document.getElementById('detailSvgWrap').innerHTML = artSvg;
 
   // Bordure de rareté
