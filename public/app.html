@@ -608,8 +608,8 @@ body {
   -webkit-backdrop-filter: blur(12px);
   display: flex;
   justify-content: space-around;
-  padding: 10px 0 env(safe-area-inset-bottom, 18px);
-  padding-bottom: max(18px, env(safe-area-inset-bottom));
+  padding: 8px 0 env(safe-area-inset-bottom, 16px);
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
   transition: transform .3s cubic-bezier(.4,0,.2,1);
 }
 .nav-item-placeholder { display: none; }
@@ -740,6 +740,17 @@ body {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   font-size: 18px; color: rgba(200,180,120,.4);
 }
+/* Shimmer loading pour images */
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+.img-loading {
+  background: linear-gradient(90deg, var(--surface) 25%, var(--surface2) 50%, var(--surface) 75%);
+  background-size: 400px 100%;
+  animation: shimmer 1.5s infinite;
+}
+.svgfb { position: absolute; inset: 0; }
 .new-dot {
   position: absolute; top: 5px; right: 5px; width: 8px; height: 8px;
   border-radius: 50%; background: #C9A84C; border: 1.5px solid rgba(0,0,0,.5);
@@ -762,7 +773,8 @@ body {
   pointer-events: none;
 }
 @keyframes navBadgePop { from{transform:scale(0)} to{transform:scale(1)} }
-.nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; position: relative; }
+.nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; position: relative; transition: transform .1s; }
+.nav-item:active { transform: scale(0.88); }
 
 /* ─── TOAST NOTIFICATIONS ─── */
 .historia-toast {
@@ -2359,6 +2371,130 @@ body {
   margin-bottom: 8px;
 }
 
+
+/* ─── AUTH MODAL ─── */
+.auth-overlay {
+  position: fixed; inset: 0; z-index: 1400;
+  background: rgba(10,7,2,.96);
+  display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity .3s;
+}
+.auth-overlay.open { opacity: 1; pointer-events: all; }
+.auth-sheet {
+  width: 420px; max-width: 100vw;
+  background: var(--parchment); border-radius: 28px 28px 0 0;
+  padding: 28px 24px calc(40px + env(safe-area-inset-bottom,0px));
+  transform: translateY(80px); transition: transform .35s cubic-bezier(.34,1.2,.64,1);
+}
+.auth-overlay.open .auth-sheet { transform: translateY(0); }
+.auth-logo { text-align:center; font-family:'Cinzel',serif; font-size:22px; font-weight:700; color:var(--gold); letter-spacing:.15em; margin-bottom:4px; }
+.auth-tagline { text-align:center; font-size:11px; color:var(--ink-muted); font-style:italic; margin-bottom:24px; }
+.auth-tabs { display:flex; gap:0; border-bottom:1px solid var(--surface2); margin-bottom:20px; }
+.auth-tab { flex:1; text-align:center; padding:10px; font-family:'Cinzel',serif; font-size:10px; font-weight:600; letter-spacing:.06em; color:var(--ink-muted); cursor:pointer; border-bottom:2px solid transparent; transition:color .15s,border-color .15s; }
+.auth-tab.active { color:var(--gold); border-bottom-color:var(--gold); }
+.auth-field { margin-bottom:14px; }
+.auth-label { font-family:'Cinzel',serif; font-size:9px; color:var(--ink-muted); letter-spacing:.08em; margin-bottom:5px; }
+.auth-input {
+  width:100%; background:var(--surface); border:1px solid var(--surface2);
+  border-radius:10px; padding:11px 14px; font-size:14px; color:var(--ink);
+  outline:none; transition:border-color .2s; box-sizing:border-box;
+}
+.auth-input:focus { border-color:var(--gold); }
+.auth-btn {
+  width:100%; padding:13px; margin-top:4px;
+  background:linear-gradient(135deg,var(--gold-dark),var(--gold));
+  color:var(--ink); font-family:'Cinzel',serif; font-size:12px; font-weight:700;
+  border:none; border-radius:12px; cursor:pointer; letter-spacing:.06em;
+  box-shadow:0 4px 16px rgba(201,168,76,.35); transition:transform .15s;
+}
+.auth-btn:active { transform:scale(.98); }
+.auth-divider { text-align:center; color:var(--ink-muted); font-size:10px; margin:14px 0; position:relative; }
+.auth-divider::before,.auth-divider::after { content:''; position:absolute; top:50%; width:40%; height:1px; background:var(--surface2); }
+.auth-divider::before { left:0; } .auth-divider::after { right:0; }
+.auth-skip { text-align:center; margin-top:14px; font-size:11px; color:var(--ink-muted); cursor:pointer; }
+.auth-skip span { color:var(--gold); text-decoration:underline; }
+.auth-user-badge {
+  display:flex; align-items:center; gap:8px;
+  background:rgba(201,168,76,.1); border:1px solid rgba(201,168,76,.25);
+  border-radius:20px; padding:5px 12px; cursor:pointer;
+  font-family:'Cinzel',serif; font-size:10px; color:var(--gold);
+}
+.auth-error { color:#E06060; font-size:11px; margin-top:8px; text-align:center; font-style:italic; }
+
+/* ─── EVENT BANNER ─── */
+.event-banner {
+  margin:0 16px 14px;
+  background:linear-gradient(135deg,rgba(201,168,76,.15),rgba(201,168,76,.05));
+  border:1px solid rgba(201,168,76,.4); border-radius:14px;
+  padding:12px 16px; display:flex; align-items:center; gap:12px;
+  cursor:pointer; transition:border-color .2s, box-shadow .2s;
+  animation:eventPulse 3s ease-in-out infinite;
+}
+@keyframes eventPulse {
+  0%,100%{box-shadow:0 0 0 0 rgba(201,168,76,0)}
+  50%{box-shadow:0 0 12px rgba(201,168,76,.2)}
+}
+.event-banner:active { transform:scale(.99); }
+.event-icon { font-size:28px; flex-shrink:0; }
+.event-info { flex:1; }
+.event-label { font-family:'Cinzel',serif; font-size:8px; color:var(--gold); letter-spacing:.1em; margin-bottom:2px; }
+.event-title { font-family:'IM Fell English',serif; font-size:14px; color:var(--ink); margin-bottom:2px; }
+.event-desc { font-size:10px; color:var(--ink-muted); font-style:italic; }
+.event-cta {
+  flex-shrink:0; font-family:'Cinzel',serif; font-size:9px; font-weight:700;
+  padding:7px 12px; background:linear-gradient(135deg,var(--gold-dark),var(--gold));
+  color:var(--ink); border:none; border-radius:10px; cursor:pointer; white-space:nowrap;
+  box-shadow:0 2px 8px rgba(201,168,76,.35);
+}
+.event-timer { font-family:'Cinzel',serif; font-size:9px; color:var(--gold); opacity:.7; }
+
+/* ─── SHARE CARD ─── */
+.share-overlay {
+  position:fixed; inset:0; z-index:1400;
+  background:rgba(10,7,2,.95);
+  display:flex; align-items:center; justify-content:center;
+  opacity:0; pointer-events:none; transition:opacity .3s;
+}
+.share-overlay.open { opacity:1; pointer-events:all; }
+.share-card {
+  width:340px; max-width:92vw;
+  background:linear-gradient(160deg,#1A1408,#0E0B07);
+  border:1px solid rgba(201,168,76,.4); border-radius:20px;
+  padding:24px; text-align:center;
+  animation:shareCardIn .4s cubic-bezier(.34,1.3,.64,1);
+}
+@keyframes shareCardIn { from{opacity:0;transform:scale(.85)} to{opacity:1;transform:scale(1)} }
+.share-card-avatar {
+  width:64px; height:64px; border-radius:50%; margin:0 auto 12px;
+  background:linear-gradient(135deg,var(--gold-dark),var(--gold));
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Cinzel',serif; font-size:22px; font-weight:700; color:#0E0B07;
+}
+.share-card-name { font-family:'Cinzel',serif; font-size:18px; font-weight:700; color:var(--gold); margin-bottom:4px; }
+.share-card-title { font-size:11px; color:var(--ink-muted); font-style:italic; margin-bottom:16px; }
+.share-card-stats {
+  display:flex; justify-content:center; gap:24px; margin-bottom:16px;
+  padding:12px; background:rgba(201,168,76,.06); border-radius:12px;
+  border:1px solid rgba(201,168,76,.15);
+}
+.share-stat { text-align:center; }
+.share-stat-val { font-family:'Cinzel',serif; font-size:18px; font-weight:700; color:var(--gold); display:block; }
+.share-stat-label { font-size:9px; color:var(--ink-muted); }
+.share-vitrine-row { display:flex; gap:6px; justify-content:center; margin-bottom:16px; }
+.share-vitrine-card { width:60px; height:84px; border-radius:8px; overflow:hidden; }
+.share-btns { display:flex; gap:8px; }
+.share-btn {
+  flex:1; padding:10px; border-radius:10px; cursor:pointer;
+  font-family:'Cinzel',serif; font-size:10px; font-weight:700; border:none;
+}
+.share-btn.primary { background:linear-gradient(135deg,var(--gold-dark),var(--gold)); color:var(--ink); }
+.share-btn.secondary { background:var(--surface2); color:var(--ink-muted); }
+.share-url {
+  font-size:9px; color:var(--ink-muted); margin-top:10px; padding:6px 10px;
+  background:var(--surface); border-radius:8px; word-break:break-all;
+  font-family:'Cinzel',serif; letter-spacing:.02em;
+}
+
 </style>
 </head>
 <body>
@@ -2532,7 +2668,7 @@ body {
       <div class="icon-btn" onclick="toggleDark()" title="Mode sombre/clair">
         <svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
       </div>
-      <div class="avatar">AL</div>
+      <div id="authBadge" class="avatar" onclick="openAuth()" style="cursor:pointer;" title="Connexion / Mon compte">AL</div>
     </div>
   </div>
 
@@ -2573,6 +2709,9 @@ body {
       </div>
       <button class="daily-claim-btn" id="dailyClaimBtn" onclick="claimDailyCard()">Réclamer</button>
     </div>
+
+    <!-- Événement calendaire (affiché si événement actif) -->
+    <div id="eventBanner" style="display:none;"></div>
 
     <!-- Widget missions du jour -->
     <div class="home-missions-widget">
@@ -2824,7 +2963,10 @@ body {
           <div class="profil-level-badge" id="profilLevelBadge">Niv. 1</div>
         </div>
         <div class="profil-info">
-          <p class="profil-name">AlexL</p>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <p class="profil-name" id="profilNameDisplay">AlexL</p>
+            <button onclick="openShare()" style="background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.3);border-radius:8px;padding:4px 8px;color:var(--gold);font-size:12px;cursor:pointer;">📤</button>
+          </div>
           <p class="profil-title-badge">✦ Apprenti Historien</p>
           <div class="profil-xp-bar">
             <div class="profil-xp-fill" id="profilXpFill" style="width:0%"></div>
@@ -2944,8 +3086,85 @@ body {
   </div>
 </div>
 
-<!-- DETAIL OVERLAY -->
+
+  <!-- AUTH OVERLAY -->
+  <div class="auth-overlay" id="authOverlay">
+    <div class="auth-sheet">
+      <p class="auth-logo">HISTORIA</p>
+      <p class="auth-tagline">Sauvegarde ta progression · Joue partout</p>
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="authTabLogin" onclick="switchAuthTab('login')">Connexion</div>
+        <div class="auth-tab" id="authTabSignup" onclick="switchAuthTab('signup')">Inscription</div>
+      </div>
+      <div id="authPanelLogin">
+        <div class="auth-field">
+          <p class="auth-label">EMAIL</p>
+          <input class="auth-input" id="authEmail" type="email" placeholder="ton@email.com" autocomplete="email"/>
+        </div>
+        <div class="auth-field">
+          <p class="auth-label">MOT DE PASSE</p>
+          <input class="auth-input" id="authPassword" type="password" placeholder="••••••••" autocomplete="current-password"/>
+        </div>
+        <p class="auth-error" id="authError" style="display:none;"></p>
+        <button class="auth-btn" onclick="authLogin()">Se connecter →</button>
+        <p class="auth-skip">ou <span onclick="closeAuth()">continuer sans compte</span></p>
+      </div>
+      <div id="authPanelSignup" style="display:none;">
+        <div class="auth-field">
+          <p class="auth-label">NOM D'HISTORIEN</p>
+          <input class="auth-input" id="signupName" type="text" placeholder="ex: VictorHugo_" maxlength="20" autocomplete="username"/>
+        </div>
+        <div class="auth-field">
+          <p class="auth-label">EMAIL</p>
+          <input class="auth-input" id="signupEmail" type="email" placeholder="ton@email.com" autocomplete="email"/>
+        </div>
+        <div class="auth-field">
+          <p class="auth-label">MOT DE PASSE</p>
+          <input class="auth-input" id="signupPassword" type="password" placeholder="8 caractères min." autocomplete="new-password"/>
+        </div>
+        <p class="auth-error" id="signupError" style="display:none;"></p>
+        <button class="auth-btn" onclick="authSignup()">Créer mon compte →</button>
+        <p class="auth-skip">ou <span onclick="closeAuth()">continuer sans compte</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHARE OVERLAY -->
+  <div class="share-overlay" id="shareOverlay" onclick="if(event.target===this)closeShare()">
+    <div class="share-card">
+      <div class="share-card-avatar" id="shareAvatar">AL</div>
+      <p class="share-card-name" id="shareName">AlexL</p>
+      <p class="share-card-title" id="shareTitle">✦ Apprenti Historien</p>
+      <div class="share-card-stats">
+        <div class="share-stat"><span class="share-stat-val" id="shareCartes">0</span><span class="share-stat-label">Cartes</span></div>
+        <div class="share-stat"><span class="share-stat-val" id="shareComplet">0%</span><span class="share-stat-label">Codex</span></div>
+        <div class="share-stat"><span class="share-stat-val" id="shareLeg">0</span><span class="share-stat-label">Légendaires</span></div>
+      </div>
+      <div class="share-vitrine-row" id="shareVitrine"></div>
+      <p class="share-url" id="shareUrl">historia-next-seven.vercel.app</p>
+      <div class="share-btns">
+        <button class="share-btn primary" onclick="doShare()">📤 Partager</button>
+        <button class="share-btn secondary" onclick="closeShare()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EVENT OVERLAY (carte événement spécial) -->
+  <div class="share-overlay" id="eventOverlay" onclick="if(event.target===this)closeEventOverlay()">
+    <div class="share-card" id="eventOverlayContent"></div>
+  </div>
+
+  <!-- DETAIL OVERLAY -->
 <div class="overlay" id="overlay" onclick="closeDetail(event)">
+  <button onclick="closeOverlay()" style="
+    position:absolute;top:16px;right:16px;
+    background:rgba(255,255,255,.12);border:none;
+    width:36px;height:36px;border-radius:50%;
+    color:#F0E6CC;font-size:18px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    z-index:10;backdrop-filter:blur(4px);
+    -webkit-backdrop-filter:blur(4px);
+  ">×</button>
   <!-- Fond coloré dynamique -->
   <div class="detail-bg" id="detailBg"></div>
 
@@ -2965,9 +3184,15 @@ body {
             <div class="holo-overlay" id="detailHolo"></div>
           </div>
           <!-- Hint retourner -->
-          <div class="flip-hint" id="flipHint">
-            <span>✦ Toucher pour découvrir l'anecdote</span>
-          </div>
+          <div class="flip-hint" id="flipHint" style="
+    background:rgba(201,168,76,.15);border:1px solid rgba(201,168,76,.3);
+    border-radius:20px;padding:8px 16px;margin:12px auto;
+    display:inline-flex;align-items:center;gap:6px;
+    font-family:'Cinzel',serif;font-size:10px;letter-spacing:.08em;
+    color:rgba(201,168,76,.9);cursor:pointer;">
+  <span style="font-size:14px;">↩️</span>
+  <span>Toucher pour découvrir l'anecdote</span>
+</div>
         </div>
 
         <!-- VERSO — anecdote -->
@@ -9131,7 +9356,57 @@ const CARD_IMAGES = {
   "maosChina": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Mao_Zedong_portrait.jpg/400px-Mao_Zedong_portrait.jpg&w=400",
   "iindeMarg": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Indira_Gandhi_1977.jpg/400px-Indira_Gandhi_1977.jpg&w=400",
   "guevara": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/CheHigh.jpg/400px-CheHigh.jpg&w=400",
-  "yalMaltese": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Yalta_Conference_(Churchill%2C_Roosevelt%2C_Stalin)_(B%26W).jpg/600px-Yalta_Conference_(Churchill%2C_Roosevelt%2C_Stalin)_(B%26W).jpg&w=400"
+  "yalMaltese": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Yalta_Conference_(Churchill%2C_Roosevelt%2C_Stalin)_(B%26W).jpg/600px-Yalta_Conference_(Churchill%2C_Roosevelt%2C_Stalin)_(B%26W).jpg&w=400",
+  "actium": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/Battle_of_Actium_by_Lorenzo_A._Castro_1672.jpg/600px-Battle_of_Actium_by_Lorenzo_A._Castro_1672.jpg",
+  "arminius": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Hermannsdenkmal_Teutoburger_Wald.jpg/400px-Hermannsdenkmal_Teutoburger_Wald.jpg",
+  "masqueAgamemnon": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/MaskOfAgamemnon.jpg/400px-MaskOfAgamemnon.jpg",
+  "olimpiqueAntique": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Panathenaic_Stadium_2014.jpg/600px-Panathenaic_Stadium_2014.jpg",
+  "carthageRuines": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Ruins_of_Carthage.jpg/600px-Ruins_of_Carthage.jpg",
+  "peripleHannon": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Hannons_voyage.jpg/600px-Hannons_voyage.jpg",
+  "pharos": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Lighthouse_of_Alexandria.jpg/400px-Lighthouse_of_Alexandria.jpg",
+  "astrolabe": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Astrolabe.jpg/400px-Astrolabe.jpg",
+  "athenes": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/The_Parthenon_in_Athens.jpg/600px-The_Parthenon_in_Athens.jpg",
+  "arbalete": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Hausbuch_Wolfegg_14v_15r_Armbrust.jpg/400px-Hausbuch_Wolfegg_14v_15r_Armbrust.jpg",
+  "arbaleste": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Hausbuch_Wolfegg_14v_15r_Armbrust.jpg/400px-Hausbuch_Wolfegg_14v_15r_Armbrust.jpg",
+  "astrolabeArab": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Astrolabe.jpg/400px-Astrolabe.jpg",
+  "avignon": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/Palais_des_Papes_Avignon.jpg/600px-Palais_des_Papes_Avignon.jpg",
+  "alienor": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Alienor_d_Aquitaine.jpg/400px-Alienor_d_Aquitaine.jpg",
+  "cartePortolan": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Portolan_chart_Mediterranean_Vesconte_1311.jpg/600px-Portolan_chart_Mediterranean_Vesconte_1311.jpg",
+  "croisadesJerus": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Crusaders_at_Jerusalem_1099.jpg/600px-Crusaders_at_Jerusalem_1099.jpg",
+  "chevalerie": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Chevalier_medieval.jpg/400px-Chevalier_medieval.jpg",
+  "murasaki": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Murasaki_Shikibu_by_Tosa_Mitsuoki.jpg/400px-Murasaki_Shikibu_by_Tosa_Mitsuoki.jpg",
+  "mongkeKhan": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/YuanEmperorAlbumMengkePicture.jpg/400px-YuanEmperorAlbumMengkePicture.jpg",
+  "hanseMarche": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Hamburgo_1497.png/600px-Hamburgo_1497.png",
+  "univParis": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Grandes_Heures_Anne_de_Bretagne_Sorbonne.jpg/400px-Grandes_Heures_Anne_de_Bretagne_Sorbonne.jpg",
+  "copernicus": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Nikolaus_Kopernikus.jpg/400px-Nikolaus_Kopernikus.jpg",
+  "leonardoNotebooks": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Leonardo_da_Vinci_-_Museu_de_Ci%C3%AAncia_de_Londres_-_Codex_Forster_III.jpg/400px-Leonardo_da_Vinci_-_Museu_de_Ci%C3%AAncia_de_Londres_-_Codex_Forster_III.jpg",
+  "guerresItal": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Guerres_Italie_Marignan_1515.jpg/600px-Guerres_Italie_Marignan_1515.jpg",
+  "escurial": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/El_Escorial_3.jpg/600px-El_Escorial_3.jpg",
+  "inquisition": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Pedro_Berruguete_Saint_Dominic_Presiding_over_an_Auto-da-fe_1495.jpg/400px-Pedro_Berruguete_Saint_Dominic_Presiding_over_an_Auto-da-fe_1495.jpg",
+  "jeanneNavarrois": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Marguerite_de_Navarre.jpg/400px-Marguerite_de_Navarre.jpg",
+  "ottoManFondation": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Osman_Gazi.jpg/400px-Osman_Gazi.jpg",
+  "batailleAgincourt": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Battle_of_Agincourt%2C_St._Alban%27s_Chronicle.jpg/600px-Battle_of_Agincourt%2C_St._Alban%27s_Chronicle.jpg",
+  "songdynasty": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Chinese_porcelain%2C_Tang_dynasty.jpg/400px-Chinese_porcelain%2C_Tang_dynasty.jpg",
+  "africanQueenAmina": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Amina_of_Zazzau.jpg/400px-Amina_of_Zazzau.jpg",
+  "cocarde": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Cockade_France.png/400px-Cockade_France.png",
+  "guillotineFig": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Guillotine_1792.jpg/400px-Guillotine_1792.jpg",
+  "abolition": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Guillotine_1792.jpg/400px-Guillotine_1792.jpg",
+  "communeParis": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Commune_de_Paris_1871.jpg/600px-Commune_de_Paris_1871.jpg",
+  "abolitionEsclavage": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Abolition_de_l_esclavage_1848.jpg/600px-Abolition_de_l_esclavage_1848.jpg",
+  "carmagnole": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Ronde_de_la_Carmagnole.jpg/600px-Ronde_de_la_Carmagnole.jpg",
+  "encyclopedie": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Encyclopedie_de_D%27Alembert_et_Diderot_-_Premiere_Page_-_ENC_1-NA5.jpg/400px-Encyclopedie_de_D%27Alembert_et_Diderot_-_Premiere_Page_-_ENC_1-NA5.jpg",
+  "darwinEvolution": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Charles_Darwin_seated_crop.jpg/400px-Charles_Darwin_seated_crop.jpg",
+  "napoleonExil": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Napoleon_on_the_Bellerophon.jpg/400px-Napoleon_on_the_Bellerophon.jpg",
+  "parisCommune2": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Kongokonferenz.jpg/600px-Kongokonferenz.jpg",
+  "revolucionMexic": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Zapata_and_Villa_in_presidential_chair.jpg/600px-Zapata_and_Villa_in_presidential_chair.jpg",
+  "roueAubes": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Mule_jenny_improved_with_headstock.jpg/600px-Mule_jenny_improved_with_headstock.jpg",
+  "womenSuffrage": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Emmeline_Pankhurst_in_1913.jpg/400px-Emmeline_Pankhurst_in_1913.jpg",
+  "hiroShimaJour": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Atomic_bombing_of_Japan.jpg/600px-Atomic_bombing_of_Japan.jpg",
+  "nuclearTest": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Trinity_Test_Fireball_16ms.jpg/400px-Trinity_Test_Fireball_16ms.jpg",
+  "imperialChina": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/The_Last_Emperor_Puyi.jpg/400px-The_Last_Emperor_Puyi.jpg",
+  "onu": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Flag_of_the_United_Nations.svg/600px-Flag_of_the_United_Nations.svg.png",
+  "virusHIV": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Red_Ribbon.svg/400px-Red_Ribbon.svg.png",
+  "womenSuffrageM": "/api/img?url=https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Emmeline_Pankhurst_in_1913.jpg/400px-Emmeline_Pankhurst_in_1913.jpg"
 };
 
 // ─────────────────────────────────────────
@@ -9206,7 +9481,7 @@ function buildPhotoCard(card, imgUrl, w, h, epochId){
     <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.08) 0%,transparent 45%,rgba(0,0,0,.6) 100%);pointer-events:none;"></div>
     <!-- Footer -->
     <div style="position:absolute;bottom:0;left:0;right:0;height:${footH}px;background:linear-gradient(transparent,rgba(8,6,4,.95) 35%);padding:6px 8px 8px;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;">
-      <p style="margin:0;font-family:'IM Fell English',Georgia,serif;font-size:${w<120?8.5:11}px;color:#F0E6CC;line-height:1.2;">${card.name}</p>
+      <p style="margin:0;font-family:'IM Fell English',Georgia,serif;font-size:${w<120?7.5:10}px;color:#F0E6CC;line-height:1.2;word-break:break-word;hyphens:auto;">${card.name}</p>
       <p style="margin:0;font-family:'Cinzel',serif;font-size:${w<120?6:7.5}px;color:${bColor};opacity:.75;letter-spacing:.04em;">${card.cat} · ${card.year||''}</p>
       <div style="display:flex;gap:3px;margin-top:1px;">${[...Array(starCount)].map(()=>`<div style="width:4px;height:4px;border-radius:50%;background:${bColor};opacity:.85;"></div>`).join('')}</div>
     </div>
@@ -9516,7 +9791,12 @@ function renderCollGrid(){
     globalIdx += epoch.cards.length;
   });
 
-  document.getElementById('collGrid').innerHTML = html || '<p style="text-align:center;color:var(--ink-muted);padding:40px;font-style:italic;">Aucune carte dans cette catégorie</p>';
+  document.getElementById('collGrid').innerHTML = html || `<div style="text-align:center;padding:48px 24px;">
+  <div style="font-size:48px;margin-bottom:16px;">📜</div>
+  <p style="font-family:'Cinzel',serif;font-size:14px;color:var(--gold);margin-bottom:8px;">Collection vide</p>
+  <p style="font-size:12px;color:var(--ink-muted);font-style:italic;">Ouvre des packs pour découvrir tes premières cartes !</p>
+  <button onclick="goTo('packs')" style="margin-top:20px;padding:10px 24px;background:linear-gradient(135deg,var(--gold-dark),var(--gold));border:none;border-radius:20px;font-family:'Cinzel',serif;font-size:11px;font-weight:700;color:var(--ink);cursor:pointer;">Ouvrir un pack →</button>
+</div>`;
   window._collEpochsShown = epochsToShow.map(e=>e.id);
   setTimeout(initImageLoading, 50);
 }
@@ -10432,6 +10712,19 @@ function closeOverlay(){
   const fc = document.getElementById('flipCard');
   if(fc) fc.classList.remove('flipped');
 }
+// Swipe down pour fermer l'overlay
+(function(){
+  let startY = 0;
+  document.addEventListener('touchstart', e=>{
+    if(document.getElementById('overlay').classList.contains('open'))
+      startY = e.touches[0].clientY;
+  }, {passive:true});
+  document.addEventListener('touchend', e=>{
+    if(!document.getElementById('overlay').classList.contains('open')) return;
+    const dy = e.changedTouches[0].clientY - startY;
+    if(dy > 80) closeOverlay();
+  }, {passive:true});
+})();
 
 // ─────────────────────────────────────────
 // MISSIONS SCREEN
@@ -11011,3 +11304,293 @@ document.getElementById('navbar').style.display = 'none';
 </script>
 </body>
 </html>
+<script>
+// ═══════════════════════════════════════════════════════
+// AUTH — UI prête pour Supabase (placeholders)
+// Pour brancher Supabase : remplacer les fonctions
+// authLogin() et authSignup() avec les vrais appels
+// ═══════════════════════════════════════════════════════
+
+// État auth
+let AUTH_USER = null;
+try { AUTH_USER = JSON.parse(localStorage.getItem('historia_auth_user')); } catch(e){}
+
+function openAuth(){
+  if(AUTH_USER){ openShare(); return; } // si connecté → profil partageable
+  document.getElementById('authOverlay').classList.add('open');
+  document.getElementById('navbar').style.transform = 'translateY(100%)';
+}
+function closeAuth(){
+  document.getElementById('authOverlay').classList.remove('open');
+  document.getElementById('navbar').style.transform = '';
+}
+function switchAuthTab(tab){
+  document.getElementById('authTabLogin').classList.toggle('active', tab==='login');
+  document.getElementById('authTabSignup').classList.toggle('active', tab==='signup');
+  document.getElementById('authPanelLogin').style.display = tab==='login'?'block':'none';
+  document.getElementById('authPanelSignup').style.display = tab==='signup'?'block':'none';
+}
+
+// ── Login (placeholder — brancher Supabase ici) ──
+async function authLogin(){
+  const email = document.getElementById('authEmail').value.trim();
+  const pass  = document.getElementById('authPassword').value;
+  const errEl = document.getElementById('authError');
+  errEl.style.display='none';
+  if(!email||!pass){ errEl.textContent='Remplis tous les champs.'; errEl.style.display='block'; return; }
+
+  // TODO: remplacer par supabase.auth.signInWithPassword({email,password:pass})
+  // Simulation locale pour l'instant
+  const name = email.split('@')[0].replace(/[^a-zA-Z0-9_]/g,'').slice(0,16) || 'Historien';
+  AUTH_USER = { id: 'local_'+Date.now(), email, name, avatar: name.slice(0,2).toUpperCase() };
+  localStorage.setItem('historia_auth_user', JSON.stringify(AUTH_USER));
+  closeAuth();
+  updateAuthBadge();
+  showToast('✦ Connecté en tant que ' + name, 'gold');
+  playSound('claim');
+}
+
+// ── Signup (placeholder — brancher Supabase ici) ──
+async function authSignup(){
+  const name  = document.getElementById('signupName').value.trim();
+  const email = document.getElementById('signupEmail').value.trim();
+  const pass  = document.getElementById('signupPassword').value;
+  const errEl = document.getElementById('signupError');
+  errEl.style.display='none';
+  if(!name||!email||!pass){ errEl.textContent='Remplis tous les champs.'; errEl.style.display='block'; return; }
+  if(pass.length<8){ errEl.textContent='Mot de passe : 8 caractères minimum.'; errEl.style.display='block'; return; }
+  if(!/^[a-zA-Z0-9_]+$/.test(name)){ errEl.textContent='Nom : lettres, chiffres et _ uniquement.'; errEl.style.display='block'; return; }
+
+  // TODO: remplacer par supabase.auth.signUp({email,password:pass,options:{data:{username:name}}})
+  AUTH_USER = { id: 'local_'+Date.now(), email, name, avatar: name.slice(0,2).toUpperCase() };
+  localStorage.setItem('historia_auth_user', JSON.stringify(AUTH_USER));
+  closeAuth();
+  updateAuthBadge();
+  showToast('🎉 Bienvenue ' + name + ' !', 'gold');
+  playSound('streak');
+}
+
+function authLogout(){
+  AUTH_USER = null;
+  localStorage.removeItem('historia_auth_user');
+  updateAuthBadge();
+  showToast('Déconnecté', 'default');
+}
+
+function updateAuthBadge(){
+  const badge = document.getElementById('authBadge');
+  if(!badge) return;
+  if(AUTH_USER){
+    badge.textContent = AUTH_USER.avatar || AUTH_USER.name.slice(0,2).toUpperCase();
+    badge.style.background = 'linear-gradient(135deg,#8B6914,#C9A84C)';
+    badge.style.color = '#0E0B07';
+    badge.title = AUTH_USER.name + ' · Cliquer pour partager';
+  } else {
+    badge.textContent = '👤';
+    badge.style.background = '';
+    badge.style.color = '';
+    badge.title = 'Se connecter';
+  }
+}
+// Init badge
+updateAuthBadge();
+
+// ═══════════════════════════════════════════════════════
+// PARTAGE DE PROFIL
+// ═══════════════════════════════════════════════════════
+
+function openShare(){
+  const allCards = [];
+  EPOCHS.forEach(e=>e.cards.forEach(c=>allCards.push({...c,epochId:e.id})));
+  const owned = allCards.filter(c=>hasCard(c.id));
+  const totalOwned = owned.length;
+  const totalCards = allCards.length;
+  const pct = totalCards>0?Math.round(totalOwned/totalCards*100):0;
+  const legCount = owned.filter(c=>c.rarity==='legendary').length;
+
+  const name = AUTH_USER?.name || SAVE.username || 'Historien';
+  const initials = name.slice(0,2).toUpperCase();
+
+  document.getElementById('shareAvatar').textContent = initials;
+  document.getElementById('shareName').textContent = name;
+  document.getElementById('shareTitle').textContent = getLevelTitle(SAVE.level);
+  document.getElementById('shareCartes').textContent = totalOwned;
+  document.getElementById('shareComplet').textContent = pct+'%';
+  document.getElementById('shareLeg').textContent = legCount;
+
+  // Vitrine — 5 meilleures cartes
+  const vitrine = [
+    ...owned.filter(c=>c.rarity==='legendary'),
+    ...owned.filter(c=>c.rarity==='epic'),
+    ...owned.filter(c=>c.rarity==='rare'),
+  ].slice(0,5);
+  document.getElementById('shareVitrine').innerHTML = vitrine.map(card=>
+    `<div class="share-vitrine-card">${buildCardSVG(card,60,84,card.epochId)}</div>`
+  ).join('') || '<p style="font-size:10px;color:var(--ink-muted);font-style:italic;">Ouvre des packs pour remplir ta vitrine !</p>';
+
+  document.getElementById('shareUrl').textContent = window.location.hostname;
+
+  document.getElementById('shareOverlay').classList.add('open');
+  document.getElementById('navbar').style.transform = 'translateY(100%)';
+}
+
+function closeShare(){
+  document.getElementById('shareOverlay').classList.remove('open');
+  document.getElementById('navbar').style.transform = '';
+}
+
+async function doShare(){
+  const name = AUTH_USER?.name || 'un historien';
+  const allCards = [];
+  EPOCHS.forEach(e=>e.cards.forEach(c=>allCards.push({...c,epochId:e.id})));
+  const owned = allCards.filter(c=>hasCard(c.id));
+  const pct = Math.round(owned.length/allCards.length*100);
+
+  const text = `🏛️ Je collectionne l'Histoire sur Historia !\n${owned.length} cartes · ${pct}% du codex complété\n${getLevelTitle(SAVE.level)}\n\n👉 ${window.location.href}`;
+
+  if(navigator.share){
+    try {
+      await navigator.share({ title:'Historia — Ma Collection', text, url:window.location.href });
+      closeShare();
+    } catch(e){}
+  } else {
+    // Fallback : copier dans le presse-papier
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast('📋 Copié dans le presse-papier !', 'gold');
+      closeShare();
+    } catch(e){
+      showToast(window.location.href, 'default');
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// ÉVÉNEMENTS CALENDAIRES
+// ═══════════════════════════════════════════════════════
+
+const CALENDAR_EVENTS = [
+  // Format : { month, day, duration(jours), icon, title, desc, cardId, epochId }
+  { month:1,  day:1,  duration:3,  icon:'🎊', title:'Bonne Année Historique', desc:'Retrace les grandes dates du 1er janvier', cardId:'cesar', epochId:'antiquite' },
+  { month:2,  day:14, duration:2,  icon:'💌', title:'La Saint-Valentin médiévale', desc:'Chaucer inventa la Saint-Valentin romantique en 1382', cardId:'alienor', epochId:'moyenage' },
+  { month:3,  day:15, duration:2,  icon:'⚔️', title:'Les Ides de Mars', desc:'L\'assassinat de Jules César, 44 av. J.-C.', cardId:'cesar', epochId:'antiquite' },
+  { month:4,  day:15, duration:3,  icon:'🔥', title:'Incendie de Notre-Dame', desc:'15 avril 2019 — la cathédrale en flammes', cardId:'notredame', epochId:'moyenage' },
+  { month:5,  day:8,  duration:2,  icon:'🕊️', title:'Victoire en Europe', desc:'8 mai 1945 — la fin de la Seconde Guerre mondiale en Europe', cardId:'ww2Victory', epochId:'moderne' },
+  { month:6,  day:18, duration:2,  icon:'📻', title:'L\'Appel du 18 Juin', desc:'De Gaulle appelle à la résistance depuis Londres, 1940', cardId:'deGaulle', epochId:'moderne' },
+  { month:7,  day:4,  duration:3,  icon:'🗽', title:'Indépendance américaine', desc:'4 juillet 1776 — naissance des États-Unis', cardId:'americaIndy', epochId:'revolutions' },
+  { month:7,  day:14, duration:3,  icon:'🔵', title:'Prise de la Bastille', desc:'14 juillet 1789 — la Révolution française commence', cardId:'bastille', epochId:'revolutions' },
+  { month:8,  day:6,  duration:2,  icon:'☢️', title:'Hiroshima', desc:'6 août 1945 — première bombe atomique', cardId:'hiroShimaJour', epochId:'moderne' },
+  { month:9,  day:1,  duration:3,  icon:'🌍', title:'Début de la Seconde Guerre', desc:'1er septembre 1939 — l\'invasion de la Pologne', cardId:'ww2', epochId:'moderne' },
+  { month:10, day:12, duration:2,  icon:'⛵', title:'Christophe Colomb', desc:'12 octobre 1492 — découverte de l\'Amérique', cardId:'christopheColomb', epochId:'renaissance' },
+  { month:11, day:4,  duration:2,  icon:'👑', title:'Toutankhamon', desc:'4 novembre 1922 — découverte de la tombe', cardId:'tutankhamun', epochId:'antiquite' },
+  { month:11, day:9,  duration:2,  icon:'🧱', title:'Chute du Mur de Berlin', desc:'9 novembre 1989 — la nuit qui changea l\'Europe', cardId:'berlinMurChute', epochId:'moderne' },
+  { month:11, day:11, duration:2,  icon:'🕯️', title:'Armistice', desc:'11 novembre 1918 — fin de la Grande Guerre', cardId:'armistice1918', epochId:'moderne' },
+  { month:12, day:25, duration:3,  icon:'⭐', title:'Noël historique', desc:'Charlemagne couronné le 25 décembre 800', cardId:'charlemagne', epochId:'moyenage' },
+];
+
+function getTodayEvent(){
+  const now = new Date();
+  const m = now.getMonth()+1;
+  const d = now.getDate();
+  return CALENDAR_EVENTS.find(e=>{
+    // Vérifier si on est dans la fenêtre de l'événement
+    const start = new Date(now.getFullYear(), e.month-1, e.day);
+    const end   = new Date(start); end.setDate(end.getDate()+e.duration);
+    return now >= start && now < end;
+  }) || null;
+}
+
+function getEventTimeLeft(event){
+  const now = new Date();
+  const end = new Date(now.getFullYear(), event.month-1, event.day+event.duration);
+  const diff = end - now;
+  if(diff <= 0) return 'Terminé';
+  const h = Math.floor(diff/3600000);
+  if(h < 24) return h+'h restantes';
+  return Math.ceil(h/24)+'j restants';
+}
+
+function renderEventBanner(){
+  const banner = document.getElementById('eventBanner');
+  if(!banner) return;
+  const event = getTodayEvent();
+  if(!event){ banner.style.display='none'; return; }
+
+  // Trouver la carte liée
+  let card = null;
+  for(const e of EPOCHS){
+    const c = e.cards.find(c=>c.id===event.cardId);
+    if(c){ card = {...c, epochId:e.id}; break; }
+  }
+
+  banner.style.display='flex';
+  banner.innerHTML = `
+    <div class="event-banner" onclick="openEventDetail(${JSON.stringify(event).replace(/"/g,'&quot;')})">
+      <div class="event-icon">${event.icon}</div>
+      <div class="event-info">
+        <p class="event-label">✦ ÉVÉNEMENT DU JOUR</p>
+        <p class="event-title">${event.title}</p>
+        <p class="event-desc">${event.desc}</p>
+        <p class="event-timer">⏱ ${getEventTimeLeft(event)}</p>
+      </div>
+      ${card ? `<button class="event-cta" onclick="event.stopPropagation();openEventDetail(${JSON.stringify(event).replace(/"/g,'&quot;')})">Voir →</button>` : ''}
+    </div>`;
+
+  // Mettre à jour le timer chaque minute
+  clearInterval(window._eventTimer);
+  window._eventTimer = setInterval(()=>{
+    const timerEl = banner.querySelector('.event-timer');
+    if(timerEl) timerEl.textContent = '⏱ ' + getEventTimeLeft(event);
+  }, 60000);
+}
+
+function openEventDetail(event){
+  const overlay = document.getElementById('eventOverlay');
+  let card = null, epoch = null;
+  for(const e of EPOCHS){
+    const c = e.cards.find(c=>c.id===event.cardId);
+    if(c){ card = {...c, epochId:e.id}; epoch = e; break; }
+  }
+
+  document.getElementById('eventOverlayContent').innerHTML = `
+    <div style="margin-bottom:16px;">
+      <span style="font-size:32px;">${event.icon}</span>
+      <p style="font-family:'Cinzel',serif;font-size:9px;color:var(--gold);letter-spacing:.1em;margin:8px 0 4px;">ÉVÉNEMENT HISTORIQUE</p>
+      <p style="font-family:'IM Fell English',serif;font-size:18px;color:var(--ink);">${event.title}</p>
+      <p style="font-size:11px;color:var(--ink-muted);font-style:italic;margin-top:4px;">${event.desc}</p>
+    </div>
+    ${card ? `
+    <div style="margin:0 auto 16px;width:140px;">
+      <div class="hcard ${card.rarity}" style="animation-delay:0s;">
+        ${buildCardSVG(card, 140, 196, card.epochId)}
+        <div class="holo-overlay"></div>
+      </div>
+    </div>
+    <p style="font-size:10px;color:var(--ink-muted);font-style:italic;margin-bottom:16px;">
+      ${hasCard(card.id) ? '✓ Cette carte est dans ta collection' : 'Ouvre des packs pour obtenir cette carte !'}
+    </p>` : ''}
+    <div style="display:flex;gap:8px;">
+      ${card && !hasCard(card.id) ? `<button class="share-btn primary" onclick="closeEventOverlay();goTo('packs')">Ouvrir un pack</button>` : ''}
+      <button class="share-btn secondary" onclick="closeEventOverlay()">${card&&!hasCard(card.id)?'Plus tard':'Fermer'}</button>
+    </div>`;
+
+  overlay.classList.add('open');
+  document.getElementById('navbar').style.transform = 'translateY(100%)';
+  setTimeout(initImageLoading, 50);
+}
+
+function closeEventOverlay(){
+  document.getElementById('eventOverlay').classList.remove('open');
+  document.getElementById('navbar').style.transform = '';
+}
+
+// Brancher renderEventBanner dans renderHome
+const _origRenderHome = renderHome;
+renderHome = function(){
+  _origRenderHome();
+  renderEventBanner();
+};
+
+// Init
+renderEventBanner();
+</script>
